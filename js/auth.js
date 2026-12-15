@@ -26,12 +26,17 @@ import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, write
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { z } from "zod";
+import { creerAiguillage } from "./aiguillage.js";
 import { sousRacine } from "./racine.js";
 import { proposerLecture } from "./chemins.js";
 // ---------- configuration : publique par nature, surchargeable ----------
 // Mêmes noms que la configuration du site (la clé « publishable » est la clé anon, protégée par la RLS).
 const SUPABASE_URL = process.env.VIRALDAR_SUPABASE_URL || "https://iarcyvzipvvopcebqpnr.supabase.co";
 const SUPABASE_CLE = process.env.VIRALDAR_SUPABASE_ANON_KEY || "sb_publishable_mxq_VfEolNBDqX04B2KthQ_Yc9Q8khj";
+// La base étendue (15/12/2026, aiguillage.ts) : les posts hors de Supabase, qui reste le repli. Vide : tout passe par
+// Supabase, comme avant. À remplir le jour du lancement ; VIRALDAR_BASE_URL la donne d'ici là.
+const BASE_URL_DEFAUT = "https://viraldar-base.rayvol.net";
+const BASE_URL = process.env.VIRALDAR_BASE_URL || BASE_URL_DEFAUT;
 const SITE = (process.env.VIRALDAR_SITE_URL || "https://viraldar.rayvol.net").replace(/\/+$/, "");
 const FICHIER_SESSION = process.env.VIRALDAR_SESSION
     || join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "viraldar", "session.json");
@@ -114,15 +119,17 @@ function produitGarde() {
         return null;
     }
 }
+/** Les RPC des posts vers la base étendue quand il y en a une, le reste vers Supabase (aiguillage.ts). */
+const aiguillage = creerAiguillage({ baseUrl: BASE_URL, supabaseUrl: SUPABASE_URL, qui: userStocke });
 /** fetch de supabase-js, avec le produit actif (pas sur Auth, qui n'en a que faire). */
 const fetchProduit = (entree, init) => {
     const url = typeof entree === "string" ? entree : entree instanceof URL ? entree.href : entree.url;
     const id = url.includes("/auth/v1/") ? null : produitGarde();
     if (!id)
-        return fetch(entree, init);
+        return aiguillage.fetch(entree, init);
     const h = new Headers(init?.headers ?? (entree instanceof Request ? entree.headers : undefined));
     h.set("x-viraldar-produit", id);
-    return fetch(entree, { ...init, headers: h });
+    return aiguillage.fetch(entree, { ...init, headers: h });
 };
 const client = createClient(SUPABASE_URL, SUPABASE_CLE, {
     global: { fetch: fetchProduit },
@@ -404,6 +411,7 @@ function choisirProduit(id) {
         return;
     produitProcessus = { user: u, id };
     stockage.setItem(CLE_PRODUIT, JSON.stringify({ user: u, id }));
+    void aiguillage.produitChange(id);
 }
 export async function creerContexte() {
     resserrerDroits();

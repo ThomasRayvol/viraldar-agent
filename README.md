@@ -183,7 +183,9 @@ finit dans l'app TikTok.
 | `comptes_tiktok` | les comptes TikTok reliés |
 | `envoyer_brouillon_video` | envoie une vidéo du dossier de travail (mp4, mov, webm) |
 | `envoyer_brouillon_photos` | envoie un carrousel d'images du dossier de travail (JPEG ou WebP ; quelques secondes en transit chez viraldar, puis effacées) |
-| `statut_brouillon` | où en est un envoi |
+| `statut_brouillon` | où en est un envoi (brouillon ou post direct) |
+| `infos_publication` | ce que le compte TikTok peut publier maintenant (pseudo, visibilités, interactions, durée max) |
+| `publier_direct` | post direct (video.publish) d'une vidéo ou d'un carrousel : visibilité choisie par l'utilisateur, son accord pour ce post |
 
 ## Montage
 

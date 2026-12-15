@@ -8,6 +8,13 @@
 //   {action:"transit_photos", open_id, photos:[{type,taille}]}  → {lot, envois:[{envoi, entetes, url}], expire_s}
 //   {action:"transit_vider", lot}                                → {supprimes}
 //   {action:"brouillon_statut", open_id, publish_id}            → {statut, raison?}
+//   Le post direct (25/11/2026, scope video.publish) :
+//   {action:"createur_info", open_id}                           → {peut_publier, raison?, message?, pseudo, nom, visibilites, …}
+//   {action:"post_direct_video_init", open_id, taille_octets, publication} → comme brouillon_video_init
+//   {action:"post_direct_photos", open_id, urls, publication}   → {publish_id}   (transit_photos avec mode "direct")
+//   {action:"statut", open_id, publish_id}                      → {statut, raison?, post_ids?}  (brouillon ou direct)
+//   publication = {privacy_level (choisi par l'utilisateur), title?, description?, disable_comment/duet/stitch,
+//   brand_organic_toggle, brand_content_toggle, is_aigc, auto_add_music?}
 // La vidéo, elle, part directement d'ici vers upload_url (Content Posting API, « Media transfer guide ») : morceaux
 // envoyés dans l'ordre par PUT, Content-Range `bytes a-b/total`, le dernier morceau absorbe le reste ; 206 tant qu'il
 // en manque, 201 à la fin. Rien n'est gardé en local.
@@ -134,25 +141,31 @@ export const outilsPublication: Module = (serveur, ctx: Contexte) => {
     const s = await stat(chemin);
     if (s.size > 4 * 1024 ** 3) throw new Error("Vidéo trop lourde : 4 Go au plus.");
     const t = await compte(choix);
-    const init = await tiktok({ action: "brouillon_video_init", open_id: t.open_id, taille_octets: s.size }) as
-      { publish_id: string; upload_url: string; morceau_octets: number; nb_morceaux: number };
-    const { publish_id, upload_url, morceau_octets: m, nb_morceaux: n } = init;
+    const init = await tiktok({ action: "brouillon_video_init", open_id: t.open_id, taille_octets: s.size }) as Init;
+    const n = await envoyerVideo(chemin, type, s.size, init);
+    return texte(`Vidéo envoyée vers @${t.username} (${(s.size / 1e6).toFixed(1)} Mo, ${n} morceau${n > 1 ? "x" : ""}). `
+      + `publish_id : ${init.publish_id}. TikTok la traite : vérifie avec \`statut_brouillon\` ; une fois prête, l'utilisateur `
+      + "la retrouve dans les notifications de son app TikTok pour la finir.");
+  }));
+
+  /** Le fichier part de la machine vers l'upload_url de TikTok, morceau par morceau (Media transfer guide). */
+  async function envoyerVideo(chemin: string, type: string, taille: number, init: Init): Promise<number> {
+    const { upload_url, morceau_octets: m, nb_morceaux: n } = init;
     if (!upload_url || !m || !n) throw new Error("Réponse inattendue de la fonction tiktok : " + JSON.stringify(init));
     // La vidéo ne part que vers TikTok, en https, quoi que rende la fonction.
     const dest = new URL(upload_url);
     if (dest.protocol !== "https:" || !/(^|\.)tiktokapis\.com$/.test(dest.hostname))
       throw new Error(`Adresse d'envoi inattendue (${dest.hostname}) : envoi annulé.`);
-
     const f = await open(chemin, "r");
     try {
       for (let i = 0; i < n; i++) {
-        const debut = i * m, fin = i === n - 1 ? s.size - 1 : debut + m - 1;   // le dernier morceau absorbe le reste
+        const debut = i * m, fin = i === n - 1 ? taille - 1 : debut + m - 1;   // le dernier morceau absorbe le reste
         const morceau = Buffer.alloc(fin - debut + 1);
         await f.read(morceau, 0, morceau.length, debut);
         let rep: Response | null = null;
         for (let essai = 0; essai < 3; essai++) {
           rep = await fetch(upload_url, { method: "PUT", body: morceau,
-            headers: { "Content-Type": type, "Content-Range": `bytes ${debut}-${fin}/${s.size}` } }).catch(() => null);
+            headers: { "Content-Type": type, "Content-Range": `bytes ${debut}-${fin}/${taille}` } }).catch(() => null);
           if (rep && rep.status < 500) break;
           await new Promise(r => setTimeout(r, 2000 * (essai + 1)));
         }
@@ -165,10 +178,73 @@ export const outilsPublication: Module = (serveur, ctx: Contexte) => {
         }
       }
     } finally { await f.close(); }
-    return texte(`Vidéo envoyée vers @${t.username} (${(s.size / 1e6).toFixed(1)} Mo, ${n} morceau${n > 1 ? "x" : ""}). `
-      + `publish_id : ${publish_id}. TikTok la traite : vérifie avec \`statut_brouillon\` ; une fois prête, l'utilisateur `
-      + "la retrouve dans les notifications de son app TikTok pour la finir.");
-  }));
+    return n;
+  }
+
+  /** Les images du dossier de travail, vérifiées (type lu dans les premiers octets, 20 Mo au plus, pas de PNG). */
+  async function imagesDuTravail(fichiers: string[]) {
+    const images: { chemin: string; type: string; taille: number }[] = [];
+    for (const f of fichiers) {
+      const ext = extname(f).toLowerCase();
+      if (ext === ".png") throw new Error(`${f} : TikTok refuse le PNG. Rends le carrousel avec \`sortie: "jpeg"\` (carrousel_rendre).`);
+      const chemin = await cheminDuTravail(f, ctx.dossierTravail, Object.keys(TYPES_PHOTO),
+        `Rends le carrousel avec carrousel_rendre (sortie dans ${join(ctx.dossierTravail, "carrousels")}), ou demande à l'utilisateur d'y copier ses images.`);
+      const type = TYPES_PHOTO[extname(chemin).toLowerCase()]!;
+      if (!(await signatureImage(chemin, type))) throw new Error(`${f} : ce n'est pas une image ${type === "image/webp" ? "WebP" : "JPEG"}.`);
+      const taille = (await stat(chemin)).size;
+      if (taille > PHOTO_MAX_OCTETS) throw new Error(`${f} : plus de 20 Mo, TikTok la refusera.`);
+      images.push({ chemin, type, taille });
+    }
+    return images;
+  }
+
+  /** Les images passent par le transit R2 le temps que TikTok les tire (PULL_FROM_URL) ; `init` reçoit leurs adresses
+   *  publiques et rend le publish_id. Le lot est vidé dès que TikTok a fini de télécharger (filet : 24 h). */
+  async function viaTransit(t: Compte, images: { chemin: string; type: string; taille: number }[], mode: "brouillon" | "direct",
+    init: (urls: string[]) => Promise<string>) {
+    const tr = await tiktok({ action: "transit_photos", open_id: t.open_id, mode,
+      photos: images.map(({ type, taille }) => ({ type, taille })) }) as
+      { lot: string; envois: { envoi: string; entetes: Record<string, string>; url: string }[] };
+    if (!tr?.lot || tr.envois?.length !== images.length) throw new Error("Réponse inattendue de la fonction tiktok (transit).");
+    let garder = false; // vrai seulement si TikTok n'a pas fini de télécharger : on laisse alors le filet de 24 h
+    try {
+      await Promise.all(images.map(async (im, k) => {
+        const { envoi, entetes } = tr.envois[k]!;
+        const dest = new URL(envoi); // les images ne partent que vers le stockage R2 de viraldar, en https
+        if (dest.protocol !== "https:" || !dest.hostname.endsWith(".r2.cloudflarestorage.com"))
+          throw new Error("Adresse d'envoi inattendue : rien n'a été envoyé.");
+        const corps = await readFile(im.chemin);
+        let rep: Response | null = null;
+        for (let essai = 0; essai < 3; essai++) {
+          rep = await fetch(envoi, { method: "PUT", body: corps, headers: entetes }).catch(() => null);
+          if (rep && rep.status < 500) break;
+          await new Promise(r => setTimeout(r, 2000 * (essai + 1)));
+        }
+        if (!rep?.ok) throw new Error(`Image ${k + 1} : envoi refusé (HTTP ${rep?.status ?? "injoignable"}).`);
+      }));
+      const publish_id = await init(tr.envois.map(e => e.url));
+      // TikTok tire les images en quelques secondes d'ordinaire ; on attend qu'il ait fini avant de vider le lot.
+      let statut = "PROCESSING_DOWNLOAD", raison: string | undefined;
+      const debut = Date.now();
+      while (statut === "PROCESSING_DOWNLOAD" && Date.now() - debut < SUIVI_MAX_MS) {
+        await new Promise(r => setTimeout(r, SUIVI_PAUSE_MS));
+        ({ statut, raison } = await statutEnvoi(t.open_id, publish_id));
+      }
+      garder = statut === "PROCESSING_DOWNLOAD";
+      return { publish_id, statut, raison, garder };
+    } finally {
+      if (!garder) await tiktok({ action: "transit_vider", lot: tr.lot }).catch(() => { /* le filet de 24 h */ });
+    }
+  }
+
+  /** Le statut d'un envoi (brouillon ou post direct) ; `brouillon_statut` pour une fonction pas encore redéployée. */
+  async function statutEnvoi(openId: string, publishId: string): Promise<{ statut: string; raison?: string; post_ids?: string[] }> {
+    try { return await tiktok({ action: "statut", open_id: openId, publish_id: publishId }); }
+    catch (e) {
+      if (!/action inconnue/.test((e as Error).message)) throw e;
+      return await tiktok({ action: "brouillon_statut", open_id: openId, publish_id: publishId });
+    }
+  }
 
   serveur.registerTool("envoyer_brouillon_photos", {
     title: "Envoyer un carrousel en brouillon TikTok",
@@ -196,67 +272,122 @@ export const outilsPublication: Module = (serveur, ctx: Contexte) => {
           + "Vérifie avec `statut_brouillon` (TikTok télécharge les images).");
       }
       // Ces fichiers quittent la machine : seulement du dossier de travail, et seulement des images (signature lue).
-      const images: { chemin: string; type: string; taille: number }[] = [];
-      for (const f of fichiers) {
-        const ext = extname(f).toLowerCase();
-        if (ext === ".png") throw new Error(`${f} : TikTok refuse le PNG. Rends le carrousel avec \`sortie: "jpeg"\` (carrousel_rendre).`);
-        const chemin = await cheminDuTravail(f, ctx.dossierTravail, Object.keys(TYPES_PHOTO),
-          `Rends le carrousel avec carrousel_rendre (sortie dans ${join(ctx.dossierTravail, "carrousels")}), ou demande à l'utilisateur d'y copier ses images.`);
-        const type = TYPES_PHOTO[extname(chemin).toLowerCase()]!;
-        if (!(await signatureImage(chemin, type))) throw new Error(`${f} : ce n'est pas une image ${type === "image/webp" ? "WebP" : "JPEG"}.`);
-        const taille = (await stat(chemin)).size;
-        if (taille > PHOTO_MAX_OCTETS) throw new Error(`${f} : plus de 20 Mo, TikTok la refusera.`);
-        images.push({ chemin, type, taille });
-      }
+      const images = await imagesDuTravail(fichiers);
       const t = await compte(choix);
-      const tr = await tiktok({ action: "transit_photos", open_id: t.open_id,
-        photos: images.map(({ type, taille }) => ({ type, taille })) }) as
-        { lot: string; envois: { envoi: string; entetes: Record<string, string>; url: string }[] };
-      if (!tr?.lot || tr.envois?.length !== images.length) throw new Error("Réponse inattendue de la fonction tiktok (transit).");
-      let garder = false; // vrai seulement si TikTok n'a pas fini de télécharger : on laisse alors le filet de 24 h
-      try {
-        await Promise.all(images.map(async (im, k) => {
-          const { envoi, entetes } = tr.envois[k]!;
-          const dest = new URL(envoi); // les images ne partent que vers le stockage R2 de viraldar, en https
-          if (dest.protocol !== "https:" || !dest.hostname.endsWith(".r2.cloudflarestorage.com"))
-            throw new Error("Adresse d'envoi inattendue : rien n'a été envoyé.");
-          const corps = await readFile(im.chemin);
-          let rep: Response | null = null;
-          for (let essai = 0; essai < 3; essai++) {
-            rep = await fetch(envoi, { method: "PUT", body: corps, headers: entetes }).catch(() => null);
-            if (rep && rep.status < 500) break;
-            await new Promise(r => setTimeout(r, 2000 * (essai + 1)));
-          }
-          if (!rep?.ok) throw new Error(`Image ${k + 1} : envoi refusé (HTTP ${rep?.status ?? "injoignable"}).`);
-        }));
-        const { publish_id } = await tiktok({ action: "brouillon_photos", open_id: t.open_id,
-          urls: tr.envois.map(e => e.url), titre, description }) as { publish_id: string };
-        // TikTok tire les images en quelques secondes d'ordinaire ; on attend qu'il ait fini avant de vider le lot.
-        let statut = "PROCESSING_DOWNLOAD", raison: string | undefined;
-        const debut = Date.now();
-        while (statut === "PROCESSING_DOWNLOAD" && Date.now() - debut < SUIVI_MAX_MS) {
-          await new Promise(r => setTimeout(r, SUIVI_PAUSE_MS));
-          ({ statut, raison } = await tiktok({ action: "brouillon_statut", open_id: t.open_id, publish_id }) as { statut: string; raison?: string });
-        }
-        garder = statut === "PROCESSING_DOWNLOAD";
-        const etat = etatLisible(statut, raison);
-        return texte(`Carrousel de ${images.length} images envoyé vers @${t.username}. publish_id : ${publish_id}. État : ${etat}. `
-          + (garder ? "TikTok télécharge encore : les images restent en transit 24 h au plus, puis sont effacées ; vérifie plus tard avec `statut_brouillon`."
-            : statut === "FAILED" ? "Images effacées du transit."
-              : "Images effacées du transit. Si ce n'est pas encore dans la boîte de réception TikTok, `statut_brouillon` le dira (parfois plusieurs minutes)."));
-      } finally {
-        if (!garder) await tiktok({ action: "transit_vider", lot: tr.lot }).catch(() => { /* le filet de 24 h */ });
-      }
+      const { publish_id, statut, raison, garder } = await viaTransit(t, images, "brouillon", async urls =>
+        (await tiktok({ action: "brouillon_photos", open_id: t.open_id, urls, titre, description }) as { publish_id: string }).publish_id);
+      const etat = etatLisible(statut, raison);
+      return texte(`Carrousel de ${images.length} images envoyé vers @${t.username}. publish_id : ${publish_id}. État : ${etat}. `
+        + (garder ? "TikTok télécharge encore : les images restent en transit 24 h au plus, puis sont effacées ; vérifie plus tard avec `statut_brouillon`."
+          : statut === "FAILED" ? "Images effacées du transit."
+            : "Images effacées du transit. Si ce n'est pas encore dans la boîte de réception TikTok, `statut_brouillon` le dira (parfois plusieurs minutes)."));
     }));
 
   serveur.registerTool("statut_brouillon", {
-    title: "Où en est un brouillon TikTok",
-    description: "L'état d'un envoi (publish_id rendu par `envoyer_brouillon_video` ou `envoyer_brouillon_photos`) : "
-      + "en cours, prêt dans la boîte de réception TikTok de l'utilisateur, ou échec avec sa raison.",
+    title: "Où en est un envoi TikTok",
+    description: "L'état d'un envoi (publish_id rendu par `envoyer_brouillon_video`, `envoyer_brouillon_photos` ou "
+      + "`publier_direct`) : en cours, prêt dans la boîte de réception TikTok, publié, ou échec avec sa raison.",
     inputSchema: { publish_id: z.string(), compte: champCompte },
   }, outil<{ publish_id: string; compte?: string }>(async ({ publish_id, compte: choix }) => {
     const t = await compte(choix);
-    const { statut, raison } = await tiktok({ action: "brouillon_statut", open_id: t.open_id, publish_id }) as { statut: string; raison?: string };
-    return texte(etatLisible(statut, raison));
+    const { statut, raison, post_ids } = await statutEnvoi(t.open_id, publish_id);
+    return texte(etatLisible(statut, raison) + (post_ids?.length ? ` · post public : https://www.tiktok.com/@${t.username}/video/${post_ids[0]}` : ""));
+  }));
+
+  // ---------- le post direct (25/11/2026, scope video.publish) ----------
+  // Règles de TikTok (Content Sharing Guidelines, lues le 25/11/2026) que l'agent ne contourne pas : il relit le compte
+  // (`infos_publication`) juste avant, montre à l'utilisateur le pseudo et les visibilités possibles, et lui fait
+  // CHOISIR la visibilité (jamais de valeur par défaut, jamais choisie par l'agent) ; les interactions sont désactivées
+  // sauf si l'utilisateur les demande ; rien ne part sans son accord explicite pour ce post (Music Usage Confirmation,
+  // et Branded Content Policy pour un contenu de marque). Tant que l'app n'est pas auditée par TikTok : SELF_ONLY,
+  // compte privé, 5 créateurs par 24 h.
+  const VISIBILITES: Record<string, string> = {
+    PUBLIC_TO_EVERYONE: "tout le monde", MUTUAL_FOLLOW_FRIENDS: "amis", FOLLOWER_OF_CREATOR: "abonnés", SELF_ONLY: "moi uniquement",
+  };
+  type Info = { peut_publier: boolean; raison?: string; message?: string; pseudo?: string; nom?: string; visibilites?: string[];
+    commentaire_interdit?: boolean; duo_interdit?: boolean; collage_interdit?: boolean; duree_max_s?: number | null };
+
+  serveur.registerTool("infos_publication", {
+    title: "Ce que ce compte TikTok peut publier",
+    description: "Lit chez TikTok (creator_info) le compte qui recevrait un post direct : son pseudo, s'il peut publier "
+      + "maintenant, les visibilités qu'il permet, les interactions interdites et la durée maximale d'une vidéo. À appeler "
+      + "juste avant `publier_direct`, et à montrer à l'utilisateur pour qu'il choisisse lui-même la visibilité.",
+    inputSchema: { compte: champCompte },
+  }, outil<{ compte?: string }>(async ({ compte: choix }) => {
+    const t = await compte(choix);
+    const i = await tiktok({ action: "createur_info", open_id: t.open_id }) as Info;
+    if (!i.peut_publier) return texte(`@${t.username} ne peut pas publier directement maintenant : ${i.message ?? i.raison ?? "?"} Réessayer plus tard (un brouillon reste possible).`);
+    return texte([
+      `Le post partirait sur : ${i.nom ?? "?"} (@${i.pseudo ?? t.username}).`,
+      `Visibilités possibles (l'utilisateur choisit, aucune par défaut) : ${(i.visibilites ?? []).map(v => `${v} (${VISIBILITES[v] ?? v})`).join(", ")}.`,
+      `Interactions interdites par le créateur : ${[i.commentaire_interdit && "commentaires", i.duo_interdit && "duo", i.collage_interdit && "collage"].filter(Boolean).join(", ") || "aucune"}.`,
+      i.duree_max_s ? `Vidéo de ${i.duree_max_s} s au plus.` : "",
+      "Avant de publier, l'utilisateur doit accepter la Music Usage Confirmation de TikTok (https://www.tiktok.com/legal/page/global/music-usage-confirmation/en)"
+        + " et, pour un contenu de marque, la Branded Content Policy (https://www.tiktok.com/legal/page/global/bc-policy/en).",
+    ].filter(Boolean).join("\n"));
+  }));
+
+  serveur.registerTool("publier_direct", {
+    title: "Publier directement sur TikTok",
+    description: "Publie une vidéo ou un carrousel du dossier de travail directement sur le compte TikTok de l'utilisateur "
+      + "(post direct, scope video.publish). STRICT : appelle d'abord `infos_publication`, montre à l'utilisateur le compte, "
+      + "le texte et les réglages, et ne publie qu'après son accord explicite pour CE post. `visibilite` est celle qu'IL a "
+      + "choisie parmi celles du compte : ne la choisis jamais à sa place, ne la déduis pas. Commentaires, duo et collage "
+      + "restent désactivés sauf s'il demande de les autoriser. `consentement: true` seulement après qu'il a accepté la "
+      + "Music Usage Confirmation de TikTok (et la Branded Content Policy pour un contenu de marque). Tant que l'app viraldar "
+      + "n'est pas auditée par TikTok, seule la visibilité SELF_ONLY et un compte privé passent. Rend un publish_id à suivre "
+      + "avec `statut_brouillon`.",
+    inputSchema: {
+      fichier: z.string().optional().describe("Une vidéo (mp4, mov, webm) du dossier de travail."),
+      fichiers: z.array(z.string()).min(1).max(PHOTOS_MAX).optional().describe("Ou les images d'un carrousel (JPEG ou WebP), dans l'ordre ; la première est la couverture."),
+      visibilite: z.enum(["PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "SELF_ONLY"])
+        .describe("Choisie par l'utilisateur lui-même, parmi celles que rend `infos_publication`. Jamais de valeur par défaut."),
+      texte: z.string().max(2200).optional().describe("Vidéo : la légende (2 200 caractères). Carrousel : la description (4 000)."),
+      titre: z.string().max(90).optional().describe("Carrousel seulement : le titre (90 caractères)."),
+      autoriser_commentaires: z.boolean().optional().describe("Seulement si l'utilisateur le demande (désactivé sinon)."),
+      autoriser_duo: z.boolean().optional().describe("Vidéo, seulement si l'utilisateur le demande."),
+      autoriser_collage: z.boolean().optional().describe("Vidéo (Stitch), seulement si l'utilisateur le demande."),
+      ma_marque: z.boolean().optional().describe("« Your brand » : il fait la promotion de lui-même ou de son entreprise (étiquette « Promotional content »)."),
+      contenu_de_marque: z.boolean().optional().describe("« Branded content » : partenariat rémunéré pour un tiers (étiquette « Paid partnership » ; jamais en SELF_ONLY)."),
+      genere_par_ia: z.boolean().optional().describe("Contenu généré par IA (étiquette chez TikTok)."),
+      musique_auto: z.boolean().optional().describe("Carrousel : ajouter une musique recommandée."),
+      consentement: z.literal(true).describe("L'utilisateur a explicitement accepté de publier CE post, la Music Usage Confirmation (et la Branded Content Policy pour un contenu de marque)."),
+      compte: champCompte,
+    },
+  }, outil<{ fichier?: string; fichiers?: string[]; visibilite: string; texte?: string; titre?: string; autoriser_commentaires?: boolean;
+    autoriser_duo?: boolean; autoriser_collage?: boolean; ma_marque?: boolean; contenu_de_marque?: boolean; genere_par_ia?: boolean;
+    musique_auto?: boolean; consentement: true; compte?: string }>(async (a) => {
+    if (!!a.fichier === !!a.fichiers) throw new Error("Donne `fichier` (une vidéo) ou `fichiers` (les images d'un carrousel), pas les deux.");
+    if (a.consentement !== true) throw new Error("Il faut l'accord explicite de l'utilisateur pour ce post (`consentement: true`).");
+    if (a.contenu_de_marque && a.visibilite === "SELF_ONLY") throw new Error("Un contenu de marque ne peut pas être en SELF_ONLY : demande à l'utilisateur une autre visibilité.");
+    const t = await compte(a.compte);
+    const i = await tiktok({ action: "createur_info", open_id: t.open_id }) as Info;   // relu juste avant, comme le veut TikTok
+    if (!i.peut_publier) throw new Error(`@${t.username} ne peut pas publier directement maintenant : ${i.message ?? i.raison ?? "?"} Réessayer plus tard.`);
+    if (!(i.visibilites ?? []).includes(a.visibilite))
+      throw new Error(`Visibilité ${a.visibilite} indisponible pour @${t.username} : ${(i.visibilites ?? []).join(", ")}. Demande à l'utilisateur de choisir.`);
+    const commun = { privacy_level: a.visibilite, disable_comment: !a.autoriser_commentaires, brand_organic_toggle: !!a.ma_marque,
+      brand_content_toggle: !!a.contenu_de_marque, is_aigc: !!a.genere_par_ia };
+    if (a.fichier) {
+      const chemin = await cheminDuTravail(a.fichier, ctx.dossierTravail, Object.keys(TYPES));
+      const type = TYPES[extname(chemin).toLowerCase()]!;
+      const s = await stat(chemin);
+      if (s.size > 4 * 1024 ** 3) throw new Error("Vidéo trop lourde : 4 Go au plus.");
+      const init = await tiktok({ action: "post_direct_video_init", open_id: t.open_id, taille_octets: s.size, publication: {
+        ...commun, title: a.texte || undefined, disable_duet: !a.autoriser_duo, disable_stitch: !a.autoriser_collage } }) as Init;
+      const n = await envoyerVideo(chemin, type, s.size, init);
+      return texte(`Vidéo envoyée en post direct vers @${t.username} (${VISIBILITES[a.visibilite]}, ${n} morceau${n > 1 ? "x" : ""}). `
+        + `publish_id : ${init.publish_id}. Le traitement peut prendre quelques minutes avant que le post soit visible sur son `
+        + "profil : suis-le avec `statut_brouillon`.");
+    }
+    if (a.texte && a.texte.length > 4000) throw new Error("Description d'un carrousel : 4 000 caractères au plus.");
+    const images = await imagesDuTravail(a.fichiers!);
+    const { publish_id, statut, raison, garder } = await viaTransit(t, images, "direct", async urls =>
+      (await tiktok({ action: "post_direct_photos", open_id: t.open_id, urls, publication: {
+        ...commun, title: a.titre || undefined, description: a.texte || undefined, auto_add_music: !!a.musique_auto } }) as { publish_id: string }).publish_id);
+    return texte(`Carrousel de ${images.length} images envoyé en post direct vers @${t.username} (${VISIBILITES[a.visibilite]}). `
+      + `publish_id : ${publish_id}. État : ${etatLisible(statut, raison)}. `
+      + (garder ? "TikTok télécharge encore les images (en transit 24 h au plus)." : "Images effacées du transit.")
+      + " Le traitement peut prendre quelques minutes avant que le post soit visible sur son profil.");
   }));
 };
+type Init = { publish_id: string; upload_url: string; morceau_octets: number; nb_morceaux: number };

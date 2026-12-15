@@ -95,6 +95,7 @@ Références, à charger quand l'étape le demande (pas toutes d'un coup) :
 | publication | `comptes_tiktok` | ses comptes TikTok reliés à viraldar et leurs droits |
 | publication | `envoyer_brouillon_video` / `envoyer_brouillon_photos` | envoie dans la boîte de réception TikTok de l'utilisateur ; **il publie lui-même depuis l'app** |
 | publication | `statut_brouillon` | état d'un envoi |
+| publication | `infos_publication` puis `publier_direct` | post direct (video.publish) : montre le compte et ses visibilités, **l'utilisateur choisit la visibilité et donne son accord pour ce post** ; jamais de visibilité choisie à sa place |
 
 **Connecteur et module création** : la base, les mots-clés, la stratégie, le planning, les idées et la mesure
 (`noter_*`, `bilan`) viennent du connecteur viraldar (`https://mcp.viraldar.rayvol.net/mcp`, ajouté dans Claude) ; la
