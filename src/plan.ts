@@ -213,7 +213,7 @@ export const outilsPlan: Module = (serveur, ctx: Contexte) => {
       + "échéance), ses angles marketing (pour qui, douleur, promesse, preuves, accroches, hypothèse, statut, part visée, avec "
       + "leurs idées, créneaux et posts publiés ; référence courte de chaque angle pour `maj_creneaux`, `ecrire_idee`, "
       + "`ecrire_angle`), son rythme, ce qu'il faut éviter. Si elle n'existe pas encore, les repères calculés sur "
-      + "la base pour ses mots-clés (critères, petits comptes viraux, « d'habitude », Demande l'app, diaporama contre vidéo, "
+      + "la base pour ses mots-clés (succès récents, petits comptes viraux, « d'habitude », Demande l'app, diaporama contre vidéo, "
       + "chaque médiane avec son n) et le format que suggèrent les chiffres. À lire avant de produire ou de remplir le "
       + "planning. Hors quota. Ses « formats » (diaporama, vidéo) sont des supports ; un format de la base porte un de ces angles "
       + "quand son déclencheur est celui de l'angle et que son sujet n'est pas soudé (méthode, `formats.md` « Angle ou format »).",
@@ -346,8 +346,8 @@ export const outilsPlan: Module = (serveur, ctx: Contexte) => {
     if (rep.habitude?.mediane != null) l.push(`  D'habitude, ces comptes font ${nb(Math.round(rep.habitude.mediane))} vues (médiane de leurs médianes, n = ${entier(rep.habitude.n)} comptes).`);
     l.push(`  Demande l'app : ${entier(rep.demande_app)} posts sur ${entier(rep.lus)} dont les commentaires ont été lus.`);
     const fs = (rep.formats || []).filter((f: Ligne) => f.format === "diaporama" || f.format === "video");
-    l.push(`  Formats (fiable = au moins ${rep.fiable_n} posts qui passent les critères ; on reprend un format qui a marché tel quel) :`,
-      ...fs.map((f: Ligne) => `    ${f.format === "video" ? "vidéo" : "diaporama"} : ${entier(f.valides)} passent les critères sur ${entier(f.n)} (${f.fiable ? "fiable" : "à tester"}), `
+    l.push(`  Formats (fiable = au moins ${rep.fiable_n} succès récents — ≥ 100 k vues, publiés depuis 90 jours au plus, likes ≥ 2 % — ; on reprend un format qui a marché tel quel) :`,
+      ...fs.map((f: Ligne) => `    ${f.format === "video" ? "vidéo" : "diaporama"} : ${entier(f.valides)} succès récents sur ${entier(f.n)} posts (${f.fiable ? "fiable" : "à tester"}), `
         + `${entier(f.comptes_valides)} comptes ; vues médianes ${nb(f.vues_med)} (n = ${entier(f.valides)}), ${fois(f.ratio_med)} les abonnés (n = ${entier(f.ratio_n)}), `
         + `${fois(f.outlier_med)} la médiane du compte (n = ${entier(f.outlier_n)}) ; ${entier(f.recommandables)} de petits comptes viraux ; 📲 ${entier(f.demande_app)}`));
     if (rep.par_terme?.length) l.push(`  Par mot-clé (les 20 plus fournis) : ${rep.par_terme.slice(0, 20).map((e: Ligne) => `${e.terme} ${entier(e.n)} posts (${entier(e.valides)} passent, ${entier(e.recommandables)} petits comptes viraux)`).join(" ; ")}.`);
@@ -358,7 +358,7 @@ export const outilsPlan: Module = (serveur, ctx: Contexte) => {
       const sug = [...(faisables.length ? faisables : ok)].sort((x, y) => y.ratio_med - x.ratio_med)[0];
       const cad = CADENCE[a?.qui_filme], vues = VUES_VISEES[a?.vues_visees], vir = rep.viral?.mediane;
       l.push("", "Ce que suggèrent les chiffres (sans rédaction) :");
-      if (sug) l.push(`  - Format : ${sug.format === "video" ? "vidéo" : "diaporama"} — ceux qui passent les critères font ${fois(sug.ratio_med)} les abonnés de leur compte en médiane (n = ${entier(sug.ratio_n)}), le plus haut des formats fiables${a?.qui_filme === "sans_visage" ? " faisables sans visage" : ""}. Reprendre des posts de ce format qui ont marché, tels quels (\`petits_comptes_viraux\` avec format « ${sug.format === "video" ? "video" : "carrousel"} »).`);
+      if (sug) l.push(`  - Format : ${sug.format === "video" ? "vidéo" : "diaporama"} — ses succès récents font ${fois(sug.ratio_med)} les abonnés de leur compte en médiane (n = ${entier(sug.ratio_n)}), le plus haut des formats fiables${a?.qui_filme === "sans_visage" ? " faisables sans visage" : ""}. Reprendre des posts de ce format qui ont marché, tels quels (\`petits_comptes_viraux\` avec format « ${sug.format === "video" ? "video" : "carrousel"} »).`);
       if (cad) l.push(`  - Cadence de départ : ${cad[0]} posts par semaine (${cad[1]}) ; juger chaque format après 3 posts.`);
       if (vues && vir) l.push(`  - Ses ${nb(vues)} vues visées : ${entier(Math.ceil(vues / vir))} posts au niveau d'un petit compte viral médian (${nb(vir)}, n = ${entier(rep.viral.n)}).`);
       l.push("  - Méthode complète : outil `methode` (étapes 2 et 7).");

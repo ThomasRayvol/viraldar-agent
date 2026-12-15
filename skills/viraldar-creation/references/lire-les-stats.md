@@ -15,16 +15,17 @@ utilisateur, source citée). Préfère la médiane à la moyenne : un post à 20
 | **enregistrements, partages** | | contenu utile (liste, conseil) ou qui parle à quelqu'un | à comparer entre posts du même type seulement |
 | **type, slides, durée, son** | vidéo ou diaporama (photo), nombre de slides, durée | le support à reproduire | |
 
-## Les critères (constantes de viraldar, ne les change pas)
+## Les règles (constantes de viraldar, ne les change pas)
 
-- **Critères** (champ `valide`) : ≥ 100 k vues, publié il y a ≤ 90 jours, likes ≥ 2 % des vues.
-- **Format fiable** : au moins **3 posts** du format passent les critères. 1-2 : « prometteur, à tester ».
+- **Succès récent** : un post à ≥ 100 k vues, publié depuis 90 jours au plus (comptés d'aujourd'hui), likes ≥ 2 % des
+  vues (en dessous, souvent une pub). Dis la règle la première fois que tu emploies le mot.
+- **Format fiable** : au moins **3 succès récents** dans le format. 1-2 : « prometteur, à tester ».
 - **Recommandés / petits comptes viraux** : compte ≤ 50 k abonnés, post ≥ 300 k vues et ≥ 20 × les abonnés ; classés
   par vues ÷ abonnés ; 2 posts au plus par compte ; les 100 premiers.
 
 ## Comment l'écrire
 
-- Bien : « Le format "ce que je ne savais pas à 25 ans" est fiable : 6 posts passent les critères sur 9 relevés,
+- Bien : « Le format "ce que je ne savais pas à 25 ans" est fiable : 6 succès récents sur 9 posts relevés,
   4 comptes, 610 k vues médianes (n = 9), outlier médian 14 (n = 9), 2 posts 📲. »
 - Mal : « Ce format fait en moyenne 600 k vues. » (pas de n, moyenne, pas de source)
 - Un format porté par un seul compte : « 5 posts, tous de @x : ça prouve @x, pas encore le format. »

@@ -187,11 +187,11 @@ Charge `references/formats.md` (« Angle ou format »). Regroupe les posts en **
 qu'elle provoque, lue dans les commentaires plus que dans la légende). Deux posts de même structure qui ne déclenchent
 pas la même chose sont deux formats. Pour chaque format, un tableau :
 
-| format (structure · déclencheur) | sujet soudé ? | n posts | n qui passent les critères | vues médianes (n) | outlier médian (n) | 📲 | angles qu'il peut porter | exemples (id) |
+| format (structure · déclencheur) | sujet soudé ? | n posts | n succès récents | vues médianes (n) | outlier médian (n) | 📲 | angles qu'il peut porter | exemples (id) |
 |---|---|---|---|---|---|---|---|---|
 
 Règles (détail dans `references/lire-les-stats.md`) :
-- **fiable** = au moins 3 posts du format passent les critères (≥ 100 k vues, ≤ 90 jours, likes ≥ 2 %). Moins = « à tester ».
+- **fiable** = au moins 3 succès récents dans le format (un succès récent : ≥ 100 k vues, publié depuis 90 jours au plus, likes ≥ 2 %). Moins = « à tester ».
 - toute médiane ou moyenne s'écrit avec son n : « 420 k vues médianes (n = 7) ».
 - préfère les formats portés par **plusieurs comptes** : 5 posts d'un seul compte prouvent ce compte, pas le format.
 - un post 📲 (on demande le nom de l'app dans les commentaires) vaut plus qu'un post vu deux fois plus sans 📲.

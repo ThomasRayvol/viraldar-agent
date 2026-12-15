@@ -25,7 +25,7 @@
   d'aspiration ou de révélation, pas avec un format d'attendrissement.
 
 C'est une grille de lecture, pas une science : elle sert à trier et à formuler des hypothèses ; ce qui tranche reste le
-chiffre (posts qui passent les critères, médianes avec leur n, puis les résultats de ses propres posts). La lecture
+chiffre (succès récents, médianes avec leur n, puis les résultats de ses propres posts). La lecture
 (quel déclencheur, quel angle) est la tienne ; elle se **note dans le texte qui existe déjà** : la fiche de mécanique
 (`decortiquer.md`), la note d'un post gardé (`noter_post` : « format · déclencheur · soudé ou non »), le brief de
 l'idée, l'hypothèse de l'angle — et, depuis le 19/11/2026, dans des champs courts : le déclencheur attendu d'un angle
@@ -40,7 +40,7 @@ support), le déclencheur qu'elle provoque, et ses variables. Il se reprend tel 
 son sujet ; s'il a un **sujet soudé**, il ne vaut que dans la niche de ce sujet (grille ci-dessus). Ce
 catalogue sert à **nommer** ce que tu trouves dans la base et à savoir le **produire** ; il ne prouve rien. Avant de
 proposer un format, cherche-le dans la base (`chercher_posts` avec le type vidéo/diaporama, `petits_comptes_viraux`,
-`formats_similaires`) et dis s'il est fiable (≥ 3 posts qui passent les critères) dans **sa** niche. Les codes
+`formats_similaires`) et dis s'il est fiable (≥ 3 succès récents) dans **sa** niche. Les codes
 ci-dessous nomment des familles ; ce qui se produit, c'est la mécanique **mesurée sur le modèle** (`decortiquer.md`) :
 son orientation, sa cadence, ses polices, sa voix, pas les valeurs par défaut de la famille.
 

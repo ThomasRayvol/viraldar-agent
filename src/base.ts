@@ -183,7 +183,7 @@ export const outilsBase: Module = (serveur, ctx: Contexte) => {
   // ---------- infos_base ----------
   serveur.registerTool("infos_base", {
     title: "Ce que contient la base viraldar",
-    description: "Les langues, les règles chiffrées (recommandés, critères) et la date du dernier export. Ne coûte rien "
+    description: "Les langues, les règles chiffrées (recommandés, succès récents) et la date du dernier export. Ne coûte rien "
       + "sur le quota. Les sujets de la base se trouvent par mots-clés : `mots_cles`.",
     inputSchema: {},
   }, outil<Record<string, never>>(async (_a, c) => {
@@ -191,7 +191,7 @@ export const outilsBase: Module = (serveur, ctx: Contexte) => {
     const r = I.regles || {};
     const lignes = [
       `Base exportée le ${I.exporte_le} · ${Object.values(I.langues || {}).reduce((s, n) => s + n, 0)} posts (≥ ${nb(r.vues)} vues).`,
-      `Règles : recommandés = ${JSON.stringify(r.recommandes)} ; critères : ≥ ${nb(r.vues)} vues, publié ≤ ${r.age_j} j, likes ≥ ${r.likes != null ? pct(r.likes) : "?"} des vues.`,
+      `Règles : recommandés = ${JSON.stringify(r.recommandes)} ; succès récent : ≥ ${nb(r.vues)} vues, publié ≤ ${r.age_j} j, likes ≥ ${r.likes != null ? pct(r.likes) : "?"} des vues.`,
       "Outlier = vues ÷ médiane des posts de plus de 48 h du même compte ; vues ÷ abonnés : abonnés relevés le jour de la recherche (comptés 1 000 au moins).",
       "Quota : 600 posts distincts par jour et 30 appels par minute (posts_page) ; un post revu le même jour ne recompte pas.",
       "",
