@@ -11,14 +11,14 @@ viraldar se branche en deux parties :
 
 | | quoi | comment |
 |---|---|---|
-| **le connecteur** (indispensable) | la base, tes mots-clés, posts gardés, fiche, stratégie, planning, idées, mesure | une URL à ajouter dans Claude : `https://mcp.viraldar.rayvol.net/mcp` |
+| **le connecteur** (indispensable) | la base, tes mots-clés, posts gardés, fiche, stratégie, planning, idées, mesure | une URL à ajouter dans Claude : `https://mcp.viraldar.com/mcp` |
 | **le module création** (facultatif) | carrousels, montages, analyse d'une vidéo modèle, comparaison, relevé de tes posts, brouillons TikTok | ce dossier : un serveur MCP local (`js/index.js`, Node 22 ou plus) |
 
 Ce dossier contient aussi le **skill** `viraldar-creation` (`skills/`) : la méthode que suit ton agent, aussi servie par
 le MCP (outil `methode`, prompt `methode_viraldar`), et l'emballage pour **Claude Code** (plugin : connecteur, module
 création et skill d'un coup) et **Claude Desktop** (extension `.mcpb` du module création).
 
-Il te faut un compte viraldar (gratuit pendant les tests) : https://viraldar.rayvol.net. La marche à suivre, avec
+Il te faut un compte viraldar (gratuit pendant les tests) : https://viraldar.com. La marche à suivre, avec
 captures, est dans l'app, onglet **Agentique**.
 
 ## Installer
@@ -26,9 +26,9 @@ captures, est dans l'app, onglet **Agentique**.
 ### 1. Le connecteur
 
 - **Claude Desktop, claude.ai, Claude sur téléphone** : Réglages → Connecteurs → Ajouter un connecteur personnalisé →
-  `https://mcp.viraldar.rayvol.net/mcp`. Claude ouvre viraldar dans ton navigateur : connecte-toi et autorise.
+  `https://mcp.viraldar.com/mcp`. Claude ouvre viraldar dans ton navigateur : connecte-toi et autorise.
 - **Claude Code** : le plugin ci-dessous l'ajoute ; sans plugin :
-  `claude mcp add --transport http viraldar https://mcp.viraldar.rayvol.net/mcp`, puis `/mcp` pour te connecter.
+  `claude mcp add --transport http viraldar https://mcp.viraldar.com/mcp`, puis `/mcp` pour te connecter.
 
 ### 2. Le module création (pour fabriquer sur ton ordinateur)
 
@@ -78,17 +78,17 @@ quoi sert chaque programme et donne la commande à taper pour ton système. vira
 ## Se connecter
 
 **Le connecteur** se connecte depuis Claude (Réglages → Connecteurs → viraldar) : Claude ouvre
-viraldar.rayvol.net/agent, tu te connectes (Google, ou e-mail et mot de passe) et autorises. **Ton mot de passe ne passe
+viraldar.com/agent, tu te connectes (Google, ou e-mail et mot de passe) et autorises. **Ton mot de passe ne passe
 jamais par Claude.**
 
 **Le module création** n'a besoin d'une session que pour `relever_mes_posts` (il lit tes comptes déclarés et enregistre
 leurs vues, y compris tes posts d'avant viraldar) et les brouillons TikTok. Ces outils disent « pas connecté » ; ton agent appelle alors `connexion` et te
-donne un lien **viraldar.rayvol.net/agent** (il essaie aussi de l'ouvrir) : ouvre-le dans le navigateur de ton choix.
+donne un lien **viraldar.com/agent** (il essaie aussi de l'ouvrir) : ouvre-le dans le navigateur de ton choix.
 Si ton navigateur demande l'accès aux appareils du réseau local, accepte : c'est ton agent, sur ta machine
 (127.0.0.1). L'agent reçoit une session à lui, gardée dans `~/.config/viraldar/session.json` (lisible par toi seul) ;
 `deconnexion` la révoque.
 
-Chaque connexion (connecteur ou module) apparaît sur viraldar.rayvol.net, dans l'onglet **Agentique**, d'où tu peux la
+Chaque connexion (connecteur ou module) apparaît sur viraldar.com, dans l'onglet **Agentique**, d'où tu peux la
 révoquer : elle ne peut plus se renouveler (au plus tard 30 minutes après). Te déconnecter du site ne coupe pas tes
 agents.
 
@@ -175,7 +175,7 @@ Aucun outil ne publie ni n'envoie en brouillon depuis le planning : c'est toi qu
 
 ## Brouillons TikTok
 
-Famille `publication` (`VIRALDAR_OUTILS`), pas chargée par défaut : l'app TikTok de viraldar attend sa validation. Il faut avoir relié son compte TikTok sur viraldar.rayvol.net. Les vidéos partent en brouillon : l'utilisateur les
+Famille `publication` (`VIRALDAR_OUTILS`), pas chargée par défaut : l'app TikTok de viraldar attend sa validation. Il faut avoir relié son compte TikTok sur viraldar.com. Les vidéos partent en brouillon : l'utilisateur les
 finit dans l'app TikTok.
 
 | outil | ce qu'il fait |

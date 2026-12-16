@@ -76,7 +76,7 @@ export const outilsPublication: Module = (serveur, ctx: Contexte) => {
     let r: any = {};
     try { r = await (error as any).context.json(); } catch { /* corps illisible */ }
     throw new Error((r.erreur || error.message) + (r.reconnecter
-      ? " — le compte TikTok doit être relié à nouveau sur viraldar.rayvol.net (Mon produit → Mon TikTok)." : ""));
+      ? " — le compte TikTok doit être relié à nouveau sur viraldar.com (Mon produit → Mon TikTok)." : ""));
   }
   /** Les comptes reliés, et ceux du produit actif (tous si la fonction ne dit pas encore le produit de chacun). */
   async function lesComptes(): Promise<{ tous: Compte[]; duProduit: Compte[]; produit: { id: string; nom: string } | null }> {
@@ -89,11 +89,11 @@ export const outilsPublication: Module = (serveur, ctx: Contexte) => {
   }
   async function compte(choix?: string): Promise<Compte> {
     const { tous: comptes, duProduit, produit } = await lesComptes();
-    if (!comptes?.length) throw new Error("Aucun compte TikTok relié : l'utilisateur doit relier le sien sur viraldar.rayvol.net (Continuer avec TikTok).");
+    if (!comptes?.length) throw new Error("Aucun compte TikTok relié : l'utilisateur doit relier le sien sur viraldar.com (Continuer avec TikTok).");
     if (!choix) {
       if (duProduit.length === 1) return duProduit[0];
       if (!duProduit.length) throw new Error(`Aucun compte TikTok relié au produit ${produit?.nom ?? "actif"} : précise \`compte\` `
-        + `(reliés : ${comptes.map(x => "@" + x.username).join(", ")}), ou range un compte dans ce produit sur viraldar.rayvol.net (Mon produit).`);
+        + `(reliés : ${comptes.map(x => "@" + x.username).join(", ")}), ou range un compte dans ce produit sur viraldar.com (Mon produit).`);
       throw new Error(`Plusieurs comptes TikTok pour ce produit : précise \`compte\` (${duProduit.map(x => "@" + x.username).join(", ")}).`);
     }
     const c = choix.replace(/^@/, "");
@@ -114,7 +114,7 @@ export const outilsPublication: Module = (serveur, ctx: Contexte) => {
     inputSchema: { tous: z.boolean().optional().describe("Aussi les comptes rangés dans les autres produits.") },
   }, outil<{ tous?: boolean }>(async ({ tous: voirTous }) => {
     const { tous, duProduit, produit } = await lesComptes();
-    if (!tous.length) return texte("Aucun compte TikTok relié : à faire sur viraldar.rayvol.net (Continuer avec TikTok).");
+    if (!tous.length) return texte("Aucun compte TikTok relié : à faire sur viraldar.com (Continuer avec TikTok).");
     const ligne = (x: Compte) => `@${x.username}${x.display_name ? ` (${x.display_name})` : ""} · open_id ${x.open_id} · droits : ${x.scopes || "?"}`;
     const autres = tous.filter(x => !duProduit.includes(x));
     const l = [produit ? `Produit actif : ${produit.nom}` : null,

@@ -1,9 +1,12 @@
 {
   "name": "viraldar-mcp",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "private": true,
   "license": "Apache-2.0",
-  "repository": { "type": "git", "url": "git+https://github.com/ThomasRayvol/viraldar-agent.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ThomasRayvol/viraldar-agent.git"
+  },
   "description": "viraldar création pour ton agent (MCP local + skill) : carrousels, montages, analyse d'une vidéo modèle et relevé de tes posts sur ta machine ; la base, la stratégie et le planning viennent du connecteur viraldar",
   "type": "module",
   "main": "js/index.js",

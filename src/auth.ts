@@ -4,7 +4,7 @@
 // donc le navigateur qui se connecte, sur la page du site /agent (site/agent.html, site/js/agent.js), et qui rend la
 // session au MCP.
 //   1. `connexion` ouvre un petit serveur sur 127.0.0.1 (port libre) et tire un `state` aléatoire, essaie d'ouvrir
-//      https://viraldar.rayvol.net/agent#port=…&state=… (le fragment ne part jamais au serveur du site) dans le
+//      https://viraldar.com/agent#port=…&state=… (le fragment ne part jamais au serveur du site) dans le
 //      navigateur par défaut et rend AUSSITÔT le lien à l'agent (0.2.2), pour que l'utilisateur l'ouvre dans le
 //      navigateur où il est connecté s'il préfère. `connexion` avec `attendre: true` attend ensuite la session.
 //   2. La page se connecte avec un client Supabase À PART (sessionStorage, autre clé que la page principale) :
@@ -39,7 +39,7 @@ const SUPABASE_CLE = process.env.VIRALDAR_SUPABASE_ANON_KEY || "sb_publishable_m
 // Supabase, comme avant. À remplir le jour du lancement ; VIRALDAR_BASE_URL la donne d'ici là.
 const BASE_URL_DEFAUT = "https://viraldar-base.rayvol.net";
 const BASE_URL = process.env.VIRALDAR_BASE_URL || BASE_URL_DEFAUT;
-const SITE = (process.env.VIRALDAR_SITE_URL || "https://viraldar.rayvol.net").replace(/\/+$/, "");
+const SITE = (process.env.VIRALDAR_SITE_URL || "https://viraldar.com").replace(/\/+$/, "");
 const FICHIER_SESSION = process.env.VIRALDAR_SESSION
   || join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "viraldar", "session.json");
 const DOSSIER_TRAVAIL = process.env.VIRALDAR_DOSSIER || join(homedir(), "viraldar");
@@ -373,7 +373,7 @@ const ORIGINES = new Set([SITE, ...(process.env.VIRALDAR_ORIGINES_AGENT || "").s
 const memeState = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 // L'origine « null » (12/11/2026, 0.2.2). Ce que reçoit ce serveur, relevé dans Chrome 155 :
-//   - le fetch de /agent arrive avec Origin https://viraldar.rayvol.net, mais Chrome demande d'abord la permission
+//   - le fetch de /agent arrive avec Origin https://viraldar.com, mais Chrome demande d'abord la permission
 //     d'accès au réseau local (Local Network Access) et Brave bloque localhost d'office pour la plupart des sites ;
 //   - le formulaire de secours (navigation POST, que cette permission ne bloque pas) arrivait avec Origin « null »
 //     et sans Referer, parce que /agent avait <meta name="referrer" content="no-referrer"> : la spécification Fetch
@@ -505,7 +505,7 @@ export const outilsAuth: Module = (serveur) => {
     // l'utilisateur est connecté. Un seul appel ne peut pas rendre un texte puis continuer : le protocole MCP rend un
     // résultat par appel (les notifications de progression ne sont pas montrées partout).
     description: "Connecte ce MCP au compte viraldar de l'utilisateur, en deux temps. 1) `connexion` rend tout de suite "
-      + "un lien viraldar.rayvol.net/agent (valable 10 minutes) et essaie de l'ouvrir dans le navigateur par défaut : "
+      + "un lien viraldar.com/agent (valable 10 minutes) et essaie de l'ouvrir dans le navigateur par défaut : "
       + "montre ce lien à l'utilisateur, il peut l'ouvrir dans le navigateur où il est connecté à viraldar, puis il "
       + "autorise l'agent (Google, ou e-mail + mot de passe). 2) Appelle aussitôt `connexion` avec `attendre: true` : "
       + "l'outil attend jusqu'à 1 minute que la session arrive (rappelle-le tant que l'utilisateur n'a pas fini). "

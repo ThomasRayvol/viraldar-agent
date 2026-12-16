@@ -98,7 +98,7 @@ Références, à charger quand l'étape le demande (pas toutes d'un coup) :
 | publication | `infos_publication` puis `publier_direct` | post direct (video.publish) : montre le compte et ses visibilités, **l'utilisateur choisit la visibilité et donne son accord pour ce post** ; jamais de visibilité choisie à sa place |
 
 **Connecteur et module création** : la base, les mots-clés, la stratégie, le planning, les idées et la mesure
-(`noter_*`, `bilan`) viennent du connecteur viraldar (`https://mcp.viraldar.rayvol.net/mcp`, ajouté dans Claude) ; la
+(`noter_*`, `bilan`) viennent du connecteur viraldar (`https://mcp.viraldar.com/mcp`, ajouté dans Claude) ; la
 fabrication (`ma_machine`, `carrousel_*`, `montage_*`, `modele_decortiquer`, `montage_comparaison`, `remotion_*`,
 `relever_mes_posts`, brouillon vidéo) vient du module création, installé à part sur l'ordinateur (depuis la 0.6.0, il ne
 porte plus la base par défaut). Si les outils de l'un ou de l'autre ne sont pas dans ta liste, dis ce qu'ils apportent et

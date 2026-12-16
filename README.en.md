@@ -11,14 +11,14 @@ viraldar plugs in as two parts:
 
 | | what | how |
 |---|---|---|
-| **the connector** (required) | the database, your keywords, kept posts, product sheet, strategy, schedule, ideas, measurement | a URL to add in Claude: `https://mcp.viraldar.rayvol.net/mcp` |
+| **the connector** (required) | the database, your keywords, kept posts, product sheet, strategy, schedule, ideas, measurement | a URL to add in Claude: `https://mcp.viraldar.com/mcp` |
 | **the creation module** (optional) | carousels, video edits, model video analysis, comparison, your own post stats, TikTok drafts | this folder: a local MCP server (`js/index.js`, Node 22+) |
 
 This folder also holds the **skill** `viraldar-creation` (`skills/`): the method your agent follows, also served by the
 MCP server (tool `methode`, prompt `methode_viraldar`), and packaging for **Claude Code** (plugin: connector, creation
 module and skill in one step) and **Claude Desktop** (`.mcpb` extension of the creation module).
 
-You need a viraldar account (free during testing): https://viraldar.rayvol.net. Step-by-step instructions are in the
+You need a viraldar account (free during testing): https://viraldar.com. Step-by-step instructions are in the
 app, **Agentique** tab. Tool names and outputs are in French; your agent answers in your language.
 
 ## Install
@@ -26,9 +26,9 @@ app, **Agentique** tab. Tool names and outputs are in French; your agent answers
 ### 1. The connector
 
 - **Claude Desktop, claude.ai, Claude on your phone**: Settings → Connectors → Add custom connector →
-  `https://mcp.viraldar.rayvol.net/mcp`. Claude opens viraldar in your browser: sign in and authorize.
+  `https://mcp.viraldar.com/mcp`. Claude opens viraldar in your browser: sign in and authorize.
 - **Claude Code**: the plugin below adds it; without the plugin:
-  `claude mcp add --transport http viraldar https://mcp.viraldar.rayvol.net/mcp`, then `/mcp` to sign in.
+  `claude mcp add --transport http viraldar https://mcp.viraldar.com/mcp`, then `/mcp` to sign in.
 
 ### 2. The creation module (to build on your computer)
 
@@ -75,16 +75,16 @@ is for and gives the command to type for your system. viraldar installs nothing 
 
 ## Sign in
 
-**The connector** signs in from Claude (Settings → Connectors → viraldar): Claude opens viraldar.rayvol.net/agent, you
+**The connector** signs in from Claude (Settings → Connectors → viraldar): Claude opens viraldar.com/agent, you
 sign in (Google, or email and password) and authorize. **Your password never goes through Claude.**
 
 **The creation module** only needs a session for `relever_mes_posts` (it reads your declared accounts and records their
 views, including your posts from before viraldar) and TikTok drafts. Those tools say "not connected"; your agent then calls `connexion` and gives you a
-**viraldar.rayvol.net/agent** link (it also tries to open it): open it in the browser of your choice. If your browser
+**viraldar.com/agent** link (it also tries to open it): open it in the browser of your choice. If your browser
 asks for access to devices on your local network, allow it: that is your agent, on your machine (127.0.0.1). The agent
 gets its own session, stored in `~/.config/viraldar/session.json` (readable by you only); `deconnexion` revokes it.
 
-Every connection (connector or module) is listed on viraldar.rayvol.net under the **Agentique** tab, where you can
+Every connection (connector or module) is listed on viraldar.com under the **Agentique** tab, where you can
 revoke it: it can no longer renew (within 30 minutes at most). Signing out of the website does not disconnect your
 agents.
 

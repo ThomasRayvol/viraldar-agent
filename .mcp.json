@@ -2,7 +2,7 @@
   "mcpServers": {
     "viraldar": {
       "type": "http",
-      "url": "https://mcp.viraldar.rayvol.net/mcp"
+      "url": "https://mcp.viraldar.com/mcp"
     },
     "viraldar-creation": {
       "command": "node",

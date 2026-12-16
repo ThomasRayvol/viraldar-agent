@@ -6,8 +6,8 @@ It covers the code of the viraldar MCP server, the Claude Code plugin, the
 Claude Desktop extension, the templates and the viraldar-creation skill.
 
 It does not cover the viraldar database (posts, statistics, lists) served by
-https://viraldar.rayvol.net, which stays behind an account and its terms of
-use (https://viraldar.rayvol.net/terms).
+https://viraldar.com, which stays behind an account and its terms of
+use (https://viraldar.com/terms).
 
 The fonts in modeles/carrousel/polices/ (Archivo, Caveat, Lora, TikTok Sans) are not
 covered by this license: they keep the SIL Open Font License 1.1, whose text

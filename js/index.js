@@ -43,7 +43,7 @@ import { sousRacine } from "./racine.js";
 const VERSION = JSON.parse(readFileSync(sousRacine("package.json"), "utf8")).version;
 const FAMILLES = ["base", "carrousel", "montage", "publication", "remotion"];
 // 0.6.0 (19/11/2026) : le MCP local devient le module création. La base, la stratégie et le planning viennent du
-// connecteur distant (https://mcp.viraldar.rayvol.net/mcp) ; `base` reste à la demande pour qui n'a que le local.
+// connecteur distant (https://mcp.viraldar.com/mcp) ; `base` reste à la demande pour qui n'a que le local.
 const PAR_DEFAUT = ["carrousel", "montage"];
 const demande = (process.env.VIRALDAR_OUTILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 const actives = new Set(demande.includes("tout") ? FAMILLES : demande.length ? demande : PAR_DEFAUT);
@@ -55,7 +55,7 @@ const INSTRUCTIONS = [
     AVEC_BASE
         ? "viraldar : une base de posts TikTok viraux (déjà relevés ; aucun outil ne cherche sur TikTok) et des outils pour créer sur la machine de l'utilisateur."
         : "viraldar création : les outils qui fabriquent sur la machine de l'utilisateur (carrousels, montages, analyse d'une vidéo modèle, relevé de ses propres posts). "
-            + "La base de posts viraux, les mots-clés, la stratégie, le planning et les idées viennent du connecteur viraldar (https://mcp.viraldar.rayvol.net/mcp, "
+            + "La base de posts viraux, les mots-clés, la stratégie, le planning et les idées viennent du connecteur viraldar (https://mcp.viraldar.com/mcp, "
             + "ajouté dans Claude) : si ses outils (`chercher_posts`, `ma_strategie`, `mon_planning`…) manquent, propose-lui de l'ajouter (viraldar → Agentique).",
     ...(AVEC_BASE ? CONSIGNES_COMMUNES : CONSIGNES_COMMUNES.filter((c) => !c.startsWith("Quota"))),
     AVEC_BASE

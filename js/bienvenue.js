@@ -1,4 +1,4 @@
-const AGENTIQUE = "https://viraldar.rayvol.net/app#agent";
+const AGENTIQUE = "https://viraldar.com/app#agent";
 export function texteBienvenue(b) {
     const l = ["Présente viraldar à l'utilisateur, dans sa langue, en quelques lignes (pas ce texte tel quel), puis demande-lui ce qu'il veut faire.", ""];
     l.push("Ce que viraldar permet :");
@@ -10,7 +10,7 @@ export function texteBienvenue(b) {
     const fabriquer = "décortiquer une vidéo modèle (plans, cadence, voix), fabriquer ses carrousels et ses montages sur son "
         + "ordinateur, les comparer au modèle, les envoyer en brouillon TikTok";
     if (!b.base)
-        l.push(`- avec le connecteur viraldar (une URL ajoutée dans Claude : https://mcp.viraldar.rayvol.net/mcp ; marche à suivre : ${AGENTIQUE}) : `
+        l.push(`- avec le connecteur viraldar (une URL ajoutée dans Claude : https://mcp.viraldar.com/mcp ; marche à suivre : ${AGENTIQUE}) : `
             + "trouver les TikTok qui ont explosé dans sa niche, régler ses mots-clés, garder des modèles, tenir sa stratégie "
             + "(objectif, angles, mesure) et son planning. Si les outils `chercher_posts`, `ma_strategie`, `mon_planning` ne sont pas "
             + "dans ta liste, il ne l'a pas encore ajouté : propose-le-lui.");

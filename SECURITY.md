@@ -2,8 +2,8 @@
 
 ## Signaler une faille / Reporting a vulnerability
 
-Écris à l'adresse de contact indiquée sur https://viraldar.rayvol.net (pas d'issue publique pour une faille).
-Réponse sous 7 jours. / Email the contact address listed on https://viraldar.rayvol.net (no public issue for a
+Écris à l'adresse de contact indiquée sur https://viraldar.com (pas d'issue publique pour une faille).
+Réponse sous 7 jours. / Email the contact address listed on https://viraldar.com (no public issue for a
 vulnerability). Answer within 7 days.
 
 ## Ce que fait ce serveur / What this server does

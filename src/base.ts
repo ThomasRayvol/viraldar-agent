@@ -159,7 +159,7 @@ export const outilsBase: Module = (serveur, ctx: Contexte) => {
     if (!P) throw new Error(ctx.pasConnecte());
     return texte([`${P.liste.length} produit${P.liste.length > 1 ? "s" : ""} :`,
       ...P.liste.map(p => `• ${p.nom}${p.id === P.actif.id ? "  ← actif" : ""}  (id ${p.id}, créé le ${String(p.cree_le).slice(0, 10)})`),
-      P.liste.length > 1 ? "Changer : `choisir_produit`." : "Un seul produit : rien à choisir (on en ajoute sur viraldar.rayvol.net)."].join("\n"));
+      P.liste.length > 1 ? "Changer : `choisir_produit`." : "Un seul produit : rien à choisir (on en ajoute sur viraldar.com)."].join("\n"));
   }));
   serveur.registerTool("choisir_produit", {
     title: "Choisir le produit actif",
@@ -538,7 +538,7 @@ export const outilsBase: Module = (serveur, ctx: Contexte) => {
     const { data, error } = await c.from("accueil")
       .select("objectifs, compte, vend, lien, qui_filme, vues_visees, problemes, lecture, lu_le, fiche, fiche_le, corrections, corrections_le").maybeSingle();
     if (error) throw new Error("accueil : " + error.message);
-    if (!data) return texte("Pas d'accueil rempli : l'utilisateur peut le faire sur viraldar.rayvol.net (menu du compte → Revoir l'accueil).");
+    if (!data) return texte("Pas d'accueil rempli : l'utilisateur peut le faire sur viraldar.com (menu du compte → Revoir l'accueil).");
     const pg = data.lecture?.page || {};
     const l = [
       "Profil (accueil) :",
