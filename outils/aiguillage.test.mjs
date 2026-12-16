@@ -23,13 +23,12 @@ function monde(routes) {
 const jamais = ({ signal }) => new Promise((_, rejeter) => signal.addEventListener("abort", () => rejeter(signal.reason)));
 function monter(routes, plus = {}) {
   const m = monde(routes);
-  let heure = 1_000_000;
-  const a = creerAiguillage({ baseUrl: BASE, supabaseUrl: SUPA, fetch: m.f, etat: etatNeuf(), maintenant: () => heure, delaiMs: 40, qui: () => "u1", ...plus });
+  const a = creerAiguillage({ baseUrl: BASE, supabaseUrl: SUPA, fetch: m.f, etat: etatNeuf(), delaiMs: 40, qui: () => "u1", ...plus });
   const rpc = (nom, args = {}) => a.fetch(`${SUPA}/rest/v1/rpc/${nom}`, { method: "POST", headers: EN_TETES, body: JSON.stringify(args) });
-  return { ...m, a, rpc, avancer: (ms) => { heure += ms; } };
+  return { ...m, a, rpc };
 }
 
-test("sans adresse de base étendue, rien ne change", async () => {
+test("sans adresse de base étendue, rien n'est aiguillé", async () => {
   const m = monde({ [`${SUPA}/rest/v1/rpc/posts_page`]: () => json({ posts: [] }) });
   for (const baseUrl of ["", undefined, null, "   ", "pas-une-adresse"]) {
     const a = creerAiguillage({ baseUrl, supabaseUrl: SUPA, fetch: m.f });
@@ -61,47 +60,41 @@ test("aiguillage : les RPC des posts vers la base étendue, le reste vers Supaba
   assert.ok(RPC_ETENDUES.has("strategie_reperes") && !RPC_ETENDUES.has("mes_mots_cles_modifier") && !RPC_ETENDUES.has("carnet_deposer"));
 });
 
-test("repli après le délai, puis 5 minutes sur Supabase, puis nouvel essai", async () => {
+test("base muette (délai, réseau, 5xx) : une erreur VD503 claire, jamais Supabase ; l'appel suivant réessaie la base", async () => {
   let panne = true;
   const t = monter({
     [`${BASE}/rpc/posts_infos`]: (q) => panne ? jamais(q) : json({ d: "base" }),
     [`${SUPA}/rest/v1/rpc/posts_infos`]: () => json({ d: "supabase" }),
   });
-  assert.deepEqual(await (await t.rpc("posts_infos")).json(), { d: "supabase" });
-  assert.equal(t.vers(BASE).length, 1);
+  const r = await t.rpc("posts_infos");
+  assert.equal(r.status, 503);
+  const e = await r.json();
+  assert.equal(e.code, "VD503");
+  assert.match(e.message, /ne répond pas/);
+  assert.equal(t.vers(SUPA).length, 0);
   panne = false;
-  t.avancer(4 * 60_000);
-  assert.deepEqual(await (await t.rpc("posts_infos")).json(), { d: "supabase" });
-  assert.equal(t.vers(BASE).length, 1, "pendant le repli, la base étendue n'est pas appelée");
-  t.avancer(61_000);
   assert.deepEqual(await (await t.rpc("posts_infos")).json(), { d: "base" });
+  const reseau = monter({ [`${SUPA}/rest/v1/rpc/mes_gardes`]: () => json({ posts: [] }) });
+  assert.equal((await reseau.rpc("mes_gardes")).status, 503);
+  assert.equal(reseau.vers(SUPA).length, 0);
+  const cinq = monter({ [`${BASE}/rpc/mes_gardes`]: () => json({ message: "bad gateway" }, 502) });
+  assert.equal((await (await cinq.rpc("mes_gardes")).json()).code, "VD503");
 });
 
-test("repli sur erreur réseau et sur 5xx ; une erreur métier (4xx) se rend telle quelle", async () => {
-  const reseau = monter({ [`${SUPA}/rest/v1/rpc/mes_gardes`]: () => json({ posts: [] }) });
-  assert.equal((await reseau.rpc("mes_gardes")).status, 200);
-  assert.equal(reseau.journal.length, 2);
-  const cinq = monter({ [`${BASE}/rpc/mes_gardes`]: () => json({ message: "bad gateway" }, 502), [`${SUPA}/rest/v1/rpc/mes_gardes`]: () => json({ posts: [] }) });
-  assert.equal((await cinq.rpc("mes_gardes")).status, 200);
-  await cinq.rpc("mes_gardes");
-  assert.equal(cinq.vers(BASE).length, 1);
+test("les erreurs de la base (4xx, dont 401 et 404) se rendent telles quelles", async () => {
   const metier = monter({ [`${BASE}/rpc/mots_chercher`]: () => json({ code: "22023", message: "texte trop court" }, 400) });
   const r = await metier.rpc("mots_chercher", { p_texte: "a" });
   assert.equal(r.status, 400);
   assert.equal((await r.json()).message, "texte trop court");
   assert.equal(metier.vers(SUPA).length, 0);
-});
-
-test("401 et 404 de la base étendue : rejoués sur Supabase, sans ouvrir le disjoncteur", async () => {
-  let statut = 401;
   const t = monter({
-    [`${BASE}/rpc/posts_modeles`]: () => json({ code: "PGRST301", message: "JWT" }, statut),
+    [`${BASE}/rpc/posts_modeles`]: () => json({ code: "PGRST301", message: "JWT expired" }, 401),
     [`${SUPA}/rest/v1/rpc/posts_modeles`]: () => json([]),
   });
-  assert.equal((await t.rpc("posts_modeles")).status, 200);
-  statut = 404;
-  assert.equal((await t.rpc("posts_modeles")).status, 200);
-  assert.equal(t.vers(BASE).length, 2);
+  const s = await t.rpc("posts_modeles");
+  assert.equal(s.status, 401);
+  assert.equal((await s.json()).message, "JWT expired");
+  assert.equal(t.vers(SUPA).length, 0);
 });
 
 test("VD001 : le carnet est demandé à Supabase, déposé, et l'appel rejoué une fois", async () => {
@@ -132,30 +125,31 @@ test("VD001 simultanés : un seul dépôt", async () => {
   assert.equal(t.vers(BASE).filter((u) => u === "/rpc/carnet_deposer").length, 1);
 });
 
-test("le carnet ne remonte jamais : sans mon_carnet, refusé ou encore VD001, Supabase répond", async () => {
+test("un carnet qui ne passe pas : l'erreur revient, Supabase ne sert jamais les posts", async () => {
   const sans = monter({
     [`${BASE}/rpc/posts_page`]: () => json({ code: "VD001", message: "carnet requis" }, 400),
-    [`${SUPA}/rest/v1/rpc/mon_carnet`]: () => json({ code: "PGRST202" }, 404),
+    [`${SUPA}/rest/v1/rpc/mon_carnet`]: () => json({ code: "PGRST301", message: "JWT expired" }, 401),
     [`${SUPA}/rest/v1/rpc/posts_page`]: () => json({ posts: [], d: "supabase" }),
   });
-  assert.equal((await (await sans.rpc("posts_page")).json()).d, "supabase");
-  await sans.rpc("posts_page");
-  assert.equal(sans.vers(BASE).length, 1, "sans mon_carnet, la base étendue est inutilisable : disjoncteur");
+  const r = await sans.rpc("posts_page");
+  assert.equal(r.status, 401, "la session : Supabase le dit, sa réponse revient telle quelle");
+  assert.equal((await r.json()).message, "JWT expired");
   const refuse = monter({
     [`${BASE}/rpc/posts_page`]: () => json({ code: "VD001" }, 400),
     [`${SUPA}/rest/v1/rpc/mon_carnet`]: () => json({ carnet: "{}", signature: "ab" }),
     [`${BASE}/rpc/carnet_deposer`]: () => json({ code: "42501", message: "carnet refusé : signature" }, 403),
     [`${SUPA}/rest/v1/rpc/posts_page`]: () => json({ d: "supabase" }),
   });
-  assert.equal((await (await refuse.rpc("posts_page")).json()).d, "supabase");
+  assert.equal((await refuse.rpc("posts_page")).status, 403);
   const encore = monter({
     [`${BASE}/rpc/posts_page`]: () => json({ code: "VD001" }, 400),
     [`${SUPA}/rest/v1/rpc/mon_carnet`]: () => json({ carnet: "{}", signature: "ab" }),
     [`${BASE}/rpc/carnet_deposer`]: () => json({ depose: false }),
     [`${SUPA}/rest/v1/rpc/posts_page`]: () => json({ d: "supabase" }),
   });
-  assert.equal((await (await encore.rpc("posts_page")).json()).d, "supabase");
+  assert.equal((await (await encore.rpc("posts_page")).json()).code, "VD001");
   assert.equal(encore.vers(BASE).filter((u) => u === "/rpc/posts_page").length, 2, "rejoué une seule fois");
+  for (const m of [sans, refuse, encore]) assert.equal(m.vers(SUPA).filter((u) => u.endsWith("/posts_page")).length, 0);
 });
 
 const carnet = { [`${SUPA}/rest/v1/rpc/mon_carnet`]: () => json({ carnet: "{}", signature: "ab" }), [`${BASE}/rpc/carnet_deposer`]: () => json({ depose: true }) };
@@ -221,7 +215,7 @@ test("garder un post : la preuve de la base étendue va à Supabase avant l'écr
   assert.deepEqual(vide.journal.map((j) => j.url), [`${BASE}/rpc/servis_preuve`, `${SUPA}/rest/v1/favoris`]);
 
   const muette = monter({ [`${BASE}/rpc/servis_preuve`]: jamais, [`${SUPA}/rest/v1/favoris`]: () => new Response(null, { status: 201 }) });
-  assert.equal((await garder(muette)).status, 201, "base muette : on écrit comme avant");
+  assert.equal((await garder(muette)).status, 201, "base muette : on écrit quand même");
 
   const passer = monter({ [`${SUPA}/rest/v1/favoris`]: () => new Response(null, { status: 201 }) });
   await garder(passer, "ecarte");

@@ -100,6 +100,23 @@ function texteSignal(s) {
     };
     return (t[s.type]?.() || s.type) + (s.type === "cadence" ? "" : refs) + ".";
 }
+/** Les signalements d'un plan. Les modèles (16/12/2026 : Supabase n'a plus les posts) : la RPC reçoit d'ici les sept
+ *  colonnes des posts gardés que portent les créneaux ou les changements, lues à la base des posts (posts_modeles).
+ *  Ils ne protègent que l'utilisateur : rien à signer. */
+async function signalements(c, plan, changements = []) {
+    const { data: lignes, error: el } = await c.from("plan_creneaux").select("post_id").eq("plan_id", plan).not("post_id", "is", null).limit(2000);
+    if (el)
+        return { data: null, error: el };
+    const voulus = [...new Set([...(lignes || []), ...changements].map(x => x.post_id).filter((i) => typeof i === "string" && !!i))];
+    let modeles = [];
+    if (voulus.length) {
+        const m = await c.rpc("posts_modeles", { p_ids: voulus.slice(0, 500) });
+        if (m.error)
+            return { data: null, error: m.error };
+        modeles = m.data || [];
+    }
+    return c.rpc("plan_signalements", { p_plan: plan, p_changements: changements, p_modeles: modeles });
+}
 /** Un id de post (chiffres), d'après un id ou une URL TikTok. */
 function idPost(ref) {
     const m = ref.match(/\/(?:video|photo)\/(\d+)/) || ref.match(/(\d{8,25})/);
@@ -446,7 +463,7 @@ export const outilsPlan = (serveur, ctx) => {
                 lireTout(() => c.from("plan_comptes").select("*").eq("plan_id", p.id).order("ordre")),
                 lireTout(() => c.from("plan_creneaux").select("*").eq("plan_id", p.id)
                     .gte("prevu_a", debut.toISOString()).lt("prevu_a", finI.toISOString()).order("prevu_a").order("id")),
-                c.rpc("plan_signalements", { p_plan: p.id }),
+                signalements(c, p.id),
             ]);
             // Les points à vérifier de tout le plan (pub, doublons, répétitions, écarts à la stratégie) : jamais bloquant ici.
             const signaux = sg.error ? sg.error.message : sg.data?.signalements || [];
@@ -708,7 +725,7 @@ export const outilsPlan = (serveur, ctx) => {
             const ch = lot.filter(e => lignes.get(e.id)?.plan_id === planId && ["post_id", "prevu_a", "compte_id", "titre", "angle_id"].some(k => k in e));
             if (!ch.length)
                 continue;
-            const { data, error: es } = await c.rpc("plan_signalements", { p_plan: planId, p_changements: ch });
+            const { data, error: es } = await signalements(c, planId, ch);
             if (es)
                 throw new Error("Contrôles du plan : " + es.message);
             signaux.push(...(data?.signalements || []).filter((s) => s.change));

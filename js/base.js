@@ -444,7 +444,9 @@ export const outilsBase = (serveur, ctx) => {
         const { data, error } = await c.rpc("mes_mots_cles_modifier", { p_ajouter: ajouter || [], p_retirer: retirer || [], p_remplacer: remplacer ?? null });
         if (error)
             throw new Error("Pas enregistré : " + error.message);
-        const ms = (data || []);
+        // Supabase rend la liste sans les nombres de posts (le vocabulaire est à la base des posts) : relue là-bas
+        const lus = await c.rpc("mes_mots_cles");
+        const ms = ((lus.error ? data : lus.data) || []);
         return texte(`Mes mots-clés (${ms.length}) :\n` + (ms.map(ligneTerme).join("\n") || "—"));
     }));
     // ---------- garder / passer / noter ----------
