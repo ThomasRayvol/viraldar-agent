@@ -76,7 +76,7 @@ const SAISIS = "(Titres, légendes et briefs : écrits par l'utilisateur ou repr
 
 // Les vignettes des posts (sur R2, comme CONFIG.vignettes du site) : de quoi VOIR le modèle avant d'écrire (retours du
 // 12/11/2026, 1.4 et 2).
-const VIGNETTES = ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.VIRALDAR_VIGNETTES_URL || "https://v.viraldar.rayvol.net").replace(/\/+$/, "");
+const VIGNETTES = ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.VIRALDAR_VIGNETTES_URL || "https://v.viraldar.com").replace(/\/+$/, "");
 const vignette = (p: Post) => p.vignette ? `${VIGNETTES}/${p.id}.jpg` : null;
 // Le texte d'un post tel que le site en fait un titre (titre(), commun.js) : sans hashtags, sinon « @compte ».
 const plie = (s: unknown) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()

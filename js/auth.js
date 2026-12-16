@@ -35,7 +35,7 @@ const SUPABASE_URL = process.env.VIRALDAR_SUPABASE_URL || "https://iarcyvzipvvop
 const SUPABASE_CLE = process.env.VIRALDAR_SUPABASE_ANON_KEY || "sb_publishable_mxq_VfEolNBDqX04B2KthQ_Yc9Q8khj";
 // La base étendue (15/12/2026, aiguillage.ts) : les posts hors de Supabase, sans repli depuis le 16/12/2026.
 // VIRALDAR_BASE_URL la remplace (essais).
-const BASE_URL_DEFAUT = "https://viraldar-base.rayvol.net";
+const BASE_URL_DEFAUT = "https://base.viraldar.com";
 const BASE_URL = process.env.VIRALDAR_BASE_URL || BASE_URL_DEFAUT;
 const SITE = (process.env.VIRALDAR_SITE_URL || "https://viraldar.com").replace(/\/+$/, "");
 const FICHIER_SESSION = process.env.VIRALDAR_SESSION
