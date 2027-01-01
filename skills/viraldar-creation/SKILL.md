@@ -96,6 +96,9 @@ Références, à charger quand l'étape le demande (pas toutes d'un coup) :
 | publication | `envoyer_brouillon_video` / `envoyer_brouillon_photos` | envoie dans la boîte de réception TikTok de l'utilisateur ; **il publie lui-même depuis l'app** |
 | publication | `statut_brouillon` | état d'un envoi |
 | publication | `infos_publication` puis `publier_direct` | post direct (video.publish) : montre le compte et ses visibilités, **l'utilisateur choisit la visibilité et donne son accord pour ce post** ; jamais de visibilité choisie à sa place |
+| publication | `comptes_reseaux` / `relier_reseau` / `delier_reseau` | ses comptes YouTube et Instagram ; `relier_reseau` rend un lien qu'il ouvre et autorise lui-même |
+| publication | `publier_short`, `statut_short` | un Short sur sa chaîne YouTube (verticale ou carrée, 3 min au plus), programmable |
+| publication | `publier_instagram` | un Reel, une photo ou un carrousel, en public et tout de suite |
 
 **Connecteur et module création** : la base, les mots-clés, la stratégie, le planning, les idées et la mesure
 (`noter_*`, `bilan`) viennent du connecteur viraldar (`https://mcp.viraldar.com/mcp`, ajouté dans Claude) ; la
@@ -305,6 +308,19 @@ brouillon sans légende : donne-lui la légende du brief à coller. Jamais la co
 Si l'outil renvoie une erreur (quota, jeton, compte restreint), dis-la telle quelle et n'essaie pas de la contourner.
 
 **Livrable** : la ligne du post dans `calendrier.md` passe à « en brouillon ».
+
+**Le même contenu sur YouTube et Instagram** (famille `publication`, si l'utilisateur a relié ces comptes) :
+- demande **sur quels réseaux** il part, puis montre, réseau par réseau, le compte, le fichier, le texte et les réglages.
+  Un « oui » vaut pour les réseaux que tu as montrés, pas pour un autre ;
+- là, **rien ne reste en brouillon** : Instagram est public tout de suite ; sur YouTube il choisit la visibilité et dit si
+  la vidéo est conçue pour les enfants ;
+- **le fichier** : la vidéo 9:16 d'origine sert aux trois, jamais une copie retéléchargée de TikTok (filigrane). Une musique
+  prise dans l'app TikTok ne suit pas : le son doit être dans le fichier, et il doit en avoir les droits partout. Un
+  carrousel se rend une fois de plus en `4:5` et en `"sortie": "jpeg"` pour Instagram ; YouTube n'en prend pas ;
+- **le texte** se réécrit : un vrai titre pour YouTube (100 caractères), une légende pour Instagram (30 hashtags au plus) ;
+- un réseau qui échoue n'annule pas les autres : dis ce qui est en ligne, avec les liens, et ce qui ne l'est pas. Si un
+  outil répond « envoi en cours », rappelle-le avec **exactement** les mêmes réglages ; s'il dit « publication
+  incertaine », fais vérifier le profil avant tout nouvel essai.
 
 ### 7. Planifier la cadence et les comptes
 

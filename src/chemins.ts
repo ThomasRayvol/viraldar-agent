@@ -120,11 +120,11 @@ export async function dossierLu(p: string, travail: string): Promise<string> {
   return r;
 }
 
-/** Un fichier qui va QUITTER la machine (brouillon TikTok) : il doit être dans le dossier de travail. */
+/** Un fichier qui va QUITTER la machine (brouillon TikTok, Short, post Instagram) : il doit être dans le dossier de travail. */
 export async function cheminDuTravail(p: string, travail: string, extensions: string[], conseil?: string): Promise<string> {
   const r = await reel(developper(p, travail));
   const t = await realpath(travail).catch(() => resolve(travail));
-  if (!sous(t, r)) throw new CheminRefuse(`Envoi refusé : seuls les fichiers du dossier de travail (${t}) partent vers TikTok. `
+  if (!sous(t, r)) throw new CheminRefuse(`Envoi refusé : seuls les fichiers du dossier de travail (${t}) peuvent être publiés. `
     + (conseil ?? `Passe la vidéo par montage_format_tiktok (sortie dans ${join(t, "montages")}), ou demande à l'utilisateur de l'y copier.`));
   const ext = extname(r).toLowerCase();
   if (!extensions.includes(ext)) throw new CheminRefuse(`Format non pris en charge : ${extensions.join(", ")} seulement.`);

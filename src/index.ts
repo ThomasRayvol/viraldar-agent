@@ -5,6 +5,7 @@
 //   plan.ts        son travail : stratégie, planning (créneaux à produire, statuts), idées de la Bibliothèque
 //   rendu.ts       le rendu commun (nombres, URL d'un post, marquage ⟦ ⟧ des textes d'inconnus)
 //   publication.ts brouillons TikTok (fonction Supabase `tiktok`)
+//   reseaux.ts     Shorts YouTube et posts Instagram (fonction Supabase `reseaux`)
 //   creation/carrousel.ts  carrousels HTML -> PNG (Chromium headless)
 //   creation/montage.ts    montage ffmpeg, Remotion si l'utilisateur l'a
 //   creation/analyse.ts    voir un modèle (modele_decortiquer) et s'y comparer (montage_comparaison), famille montage
@@ -29,6 +30,7 @@ import { outilsBase } from "./base.ts";
 import { outilsPlan } from "./plan.ts";
 import { outilsStrategie } from "./strategie.ts";
 import { outilsPublication } from "./publication.ts";
+import { outilsReseaux } from "./reseaux.ts";
 import { outilsCarrousel } from "./creation/carrousel.ts";
 import { outilsMontage } from "./creation/montage.ts";
 import { outilsAnalyse } from "./creation/analyse.ts";
@@ -107,6 +109,7 @@ const charger: [string | null, Module, ((nom: string) => boolean)?][] = [
   ["base", outilsPlan],
   ["base", outilsStrategie],
   ["publication", outilsPublication],
+  ["publication", outilsReseaux],
   ["carrousel", outilsCarrousel],
   ["montage", outilsMontage, (n) => !n.startsWith("remotion_")],
   ["montage", outilsAnalyse],

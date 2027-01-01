@@ -187,6 +187,17 @@ finit dans l'app TikTok.
 | `infos_publication` | ce que le compte TikTok peut publier maintenant (pseudo, visibilités, interactions, durée max) |
 | `publier_direct` | post direct (video.publish) d'une vidéo ou d'un carrousel : visibilité choisie par l'utilisateur, son accord pour ce post |
 
+## YouTube et Instagram
+
+Même famille `publication`. Pas encore ouvert à tous les comptes viraldar. Chacun relie et n'utilise que ses propres comptes ;
+rien ne part sans son accord pour ce post.
+
+| outil | ce qu'il fait |
+|---|---|
+| `comptes_reseaux` / `relier_reseau` / `delier_reseau` | les comptes reliés ; en relier un (autorisation dans le navigateur, sur cet ordinateur) ; l'oublier |
+| `publier_short` / `statut_short` | un Short YouTube : la vidéo va de ton ordinateur à YouTube |
+| `publier_instagram` | un Reel, une photo ou un carrousel JPEG (4:5 à 1.91:1) ; le média passe en transit chez viraldar, puis il est effacé |
+
 ## Montage
 
 Module `src/creation/montage.ts`. Les outils **exécutent** ; le choix des plans, des textes et du rythme revient

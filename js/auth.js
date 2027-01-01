@@ -441,7 +441,7 @@ export async function creerContexte() {
 }
 let attente = null;
 const ORIGINES = new Set([SITE, ...(process.env.VIRALDAR_ORIGINES_AGENT || "").split(",").map(s => s.trim()).filter(Boolean)]);
-const memeState = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+export const memeState = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 // L'origine « null » (12/11/2026, 0.2.2). Ce que reçoit ce serveur, relevé dans Chrome 155 :
 //   - le fetch de /agent arrive avec Origin https://viraldar.com, mais Chrome demande d'abord la permission
 //     d'accès au réseau local (Local Network Access) et Brave bloque localhost d'office pour la plupart des sites ;
@@ -478,13 +478,13 @@ function lireCorps(req) {
     });
 }
 const html = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const page = (titre, texte) => `<!doctype html><html lang="fr"><meta charset="utf-8">
+export const page = (titre, texte) => `<!doctype html><html lang="fr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>${titre} – viraldar</title>
 <body style="font:16px/1.5 system-ui,sans-serif;background:#0b0d12;color:#e8ecf3;display:grid;place-items:center;min-height:100vh;margin:0">
 <main style="max-width:420px;padding:24px"><h1 style="font-size:20px">${html(titre)}</h1><p>${html(texte)}</p></main></body></html>`;
 /** Essaie d'ouvrir le lien dans le navigateur par défaut ; on ne sait pas si cela a marché, d'où le lien rendu à
  *  l'agent dans tous les cas. */
-function ouvrirNavigateur(url) {
+export function ouvrirNavigateur(url) {
     const [cmd, args] = process.platform === "darwin" ? ["open", [url]]
         // Windows : sans cmd.exe (dont les métacaractères de l'URL seraient interprétés).
         : process.platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", url]]

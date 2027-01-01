@@ -10,16 +10,16 @@ vulnerability). Answer within 7 days.
 
 | | |
 |---|---|
-| Réseau / Network | l'API Supabase de viraldar (avec ta session) ; les images que tu donnes par URL (https/http publiques seulement : aucune adresse locale ni privée) ; l'adresse d'envoi de TikTok (`*.tiktokapis.com`) pour un brouillon vidéo ; le stockage R2 de viraldar (`*.r2.cloudflarestorage.com`, adresse signée, effacée après envoi) pour un brouillon diaporama |
+| Réseau / Network | l'API Supabase de viraldar (avec ta session) ; les images que tu donnes par URL (https/http publiques seulement : aucune adresse locale ni privée) ; l'adresse d'envoi de TikTok (`*.tiktokapis.com`) pour un brouillon vidéo ; le stockage R2 de viraldar (`*.r2.cloudflarestorage.com`, adresse signée, effacée après envoi) pour un brouillon diaporama ou un post Instagram ; `*.googleapis.com` pour un Short YouTube |
 | Fichiers lus / Files read | les médias que tu désignes (images vérifiées par leur contenu, vidéos, sons, `.srt`, polices), **dans le dossier de travail seulement par défaut** ; `VIRALDAR_LECTURE` l'élargit (dossiers en plus, ou `partout`) par ton choix explicite ; jamais dans un dossier caché / only in the working folder by default; `VIRALDAR_LECTURE` widens it, by your explicit choice; never in a hidden folder |
 | Fichiers écrits / Files written | le dossier de travail (`~/viraldar`) ; la session (`~/.config/viraldar/session.json`, 600) ; `src/viraldar/` et `public/viraldar-medias/` d'un projet Remotion que tu désignes |
 | Programmes lancés / Processes | ffmpeg/ffprobe, un Chrome/Chromium headless (sans réseau, sans script, CSP `default-src 'none'`), le CLI Remotion de ton projet ; toujours sans shell |
-| Écoute / Listening | 127.0.0.1, port libre, pendant la connexion seulement (10 min au plus), une requête avec un `state` aléatoire de 256 bits et l'origine du site |
+| Écoute / Listening | 127.0.0.1, port libre, pendant la connexion à viraldar ou la liaison d'un compte YouTube ou Instagram seulement (10 min au plus), une requête avec un `state` aléatoire à usage unique (et l'origine du site pour la connexion) |
 
 ## La session / The session
 
 `~/.config/viraldar/session.json` contient le jeton de rafraîchissement de la session de l'agent. Qui le lit agit en
-ton nom sur viraldar (lecture de la base dans ton quota, tes listes, tes brouillons TikTok si tu as relié un compte),
+ton nom sur viraldar (lecture de la base dans ton quota, tes listes, tes brouillons TikTok et tes posts YouTube et Instagram si tu as relié un compte),
 sans pouvoir lire ton mot de passe. Il est créé en 600 (dossier 700), resserré à chaque démarrage. `deconnexion`
 révoque la session côté viraldar et efface le fichier. Si tu penses qu'il a été copié : `deconnexion`, puis
 `connexion` : le jeton copié ne se rafraîchit plus (le jeton d'accès en cours expire dans l'heure).
